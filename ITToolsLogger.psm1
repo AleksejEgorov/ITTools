@@ -361,7 +361,7 @@ class ITToolsLogger {
                 $AttemptsLeft--
                 if ($AttemptsLeft -gt 0) {
                     $global:Error.RemoveAt(0)
-                    Start-Sleep -Milliseconds (Get-Random (800..3000))
+                    Start-Sleep -Milliseconds (Get-Random (800..4000))
                 }
             }
         }
