@@ -74,9 +74,9 @@ class ITToolsLogger {
                             catch {
                                 throw "Failed to create log file at $($this.FilePath): $($Error[0].Exception.Message)"
                             }
+                            $this.Info("Log file $($this.FilePath) created.")
                         }
                         $this._type = $Type
-                        $this.Info("Log file $($this.FilePath) created.")
                     }
                     '^(Host|PS)' {
                         $this._type = $Type
@@ -345,16 +345,16 @@ class ITToolsLogger {
         # Write the line to the log file
         [bool]$LogSuccess = $false
         $AttemptsLeft = 30
-        if ($global:PSVersionTable.PSVersion -ge ([version]'6.0.0')) {
-            $Encoding = 'utf8bom'
-        }
-        else {
-            $Encoding = 'utf8'
-        }
+        $Encoding = [System.Text.UTF8Encoding]::new($true)
+        # With BOM. Check with $Encoding.GetPreamble()
 
         while (!$LogSuccess -and ($AttemptsLeft -gt 0)) {
             try {
-                Add-Content -Path $this.FilePath -Value $Line -Encoding $Encoding -ErrorAction Stop
+                # Performance is too low? Use stream instead.
+                #Add-Content -Path $this.FilePath -Value $Line -Encoding $Encoding -ErrorAction Stop
+                $Stream = [System.IO.StreamWriter]::new($this.FilePath, $true, $Encoding)
+                $Stream.WriteLine($Line)
+                $Stream.Close()
                 $LogSuccess = $true
             }
             catch {
