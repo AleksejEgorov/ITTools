@@ -64,6 +64,7 @@ class ITToolsLogger {
 
                 switch -Regex ($Type) {
                     '^(File|CM)$' {
+                        $NewLog = $false
                         if (!$this.FilePath) {
                             throw "$($Type) format requires file path. Usage: [ITToolsLogger]::new('$($Type)', '$($this.Level)', `$FilePath)."
                         }
@@ -74,9 +75,12 @@ class ITToolsLogger {
                             catch {
                                 throw "Failed to create log file at $($this.FilePath): $($Error[0].Exception.Message)"
                             }
-                            $this.Info("Log file $($this.FilePath) created.")
+                            $NewLog = $true
                         }
                         $this._type = $Type
+                        if ($NewLog) {
+                            $this.Info("Log file $($this.FilePath) created.")
+                        }
                     }
                     '^(Host|PS)' {
                         $this._type = $Type
