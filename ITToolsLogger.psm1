@@ -345,12 +345,21 @@ class ITToolsLogger {
             }
             $this.Info("Log file $($this.FilePath) created.")
         }
-
         # Write the line to the log file
+
+        trap {
+            # Close the stream if it was opened and throw the error
+            try {
+                (Get-Variable -Name 'Stream' -ErrorAction Stop).Value.Close()
+            }
+            catch {}
+        }
+
         [bool]$LogSuccess = $false
         $AttemptsLeft = 30
-        $Encoding = [System.Text.UTF8Encoding]::new($true)
+
         # With BOM. Check with $Encoding.GetPreamble()
+        $Encoding = [System.Text.UTF8Encoding]::new($true)
 
         while (!$LogSuccess -and ($AttemptsLeft -gt 0)) {
             try {
